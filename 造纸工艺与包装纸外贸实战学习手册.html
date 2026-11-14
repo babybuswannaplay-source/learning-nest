@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>造纸工程与包装纸外贸实战交互手册</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+<style>
+  :root {
+    --background: #f4f6f9;
+    --foreground: #0f2537;
+    --card: #ffffff;
+    --muted-foreground: #526377;
+    --border: #d5dee8;
+    --primary: #0f2537;
+    --primary-foreground: #ffffff;
+    --secondary: #eef3f8;
+    --secondary-foreground: #0f2537;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --background: #0b1622;
+      --foreground: #f1f5f9;
+      --card: #132334;
+      --muted-foreground: #94a3b8;
+      --border: #253b52;
+      --primary: #e09f3e;
+      --primary-foreground: #0b1622;
+      --secondary: #1d334a;
+      --secondary-foreground: #f1f5f9;
+    }
+  }
+  body { font-family: 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; margin: 0; background: var(--background); color: var(--foreground); }
+  input[type=range] { accent-color: var(--primary); cursor: pointer; }
+</style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-6">
+  <div class="max-w-5xl mx-auto space-y-6">
+    <!-- Top Header Card -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] mb-2">
+            Learning Nest 🐣 · 埃及亚历山大 250 TPD 包装纸项目实战沉淀
+          </span>
+          <h1 class="text-2xl font-bold tracking-tight text-[var(--foreground)]">
+            OCC 包装纸工艺、双长网分层、封闭水处理与外贸英语手册
+          </h1>
+          <p class="text-sm text-[var(--muted-foreground)] mt-1">
+            涵盖纸种辨析（Fluting / Testliner / Kraftliner）、Liner vs Ply、分级与分层机理、两级气浮+高浓生化 Q&amp;A、产能验算器与高频英语词典
+          </p>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex flex-wrap gap-2 mt-5 pt-4 border-t border-[var(--border)]" id="nav-tabs">
+        <button onclick="switchTab('all')" data-tab="all" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium bg-[var(--primary)] text-[var(--primary-foreground)] transition">全部总览</button>
+        <button onclick="switchTab('sec-products')" data-tab="sec-products" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] transition">1. 纸箱与三大纸种</button>
+        <button onclick="switchTab('sec-ply')" data-tab="sec-ply" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] transition">2. Liner vs Ply &amp; 长短纤</button>
+        <button onclick="switchTab('sec-process')" data-tab="sec-process" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] transition">3. 制浆分级与抄纸切换</button>
+        <button onclick="switchTab('sec-water')" data-tab="sec-water" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] transition">4. 水处理深度 Q&amp;A</button>
+        <button onclick="switchTab('sec-calc')" data-tab="sec-calc" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] transition">5. 产能车速计算器</button>
+        <button onclick="switchTab('sec-english')" data-tab="sec-english" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] transition">6. 外贸英语词典</button>
+      </nav>
+    </header>
+
+    <!-- SECTION 1: Products & Corrugated Box Structure -->
+    <section id="sec-products" class="tab-section bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 shadow-sm space-y-5">
+      <div>
+        <h2 class="text-xl font-bold text-[var(--foreground)]">一、瓦楞纸箱“三明治”结构与三大包装纸品类</h2>
+        <p class="text-sm text-[var(--muted-foreground)] mt-1">点击下方纸板结构层查看对应英文术语、所用纸种及核心物理考核指标</p>
+      </div>
+
+      <!-- Interactive Sandwich Diagram -->
+      <div class="grid md:grid-cols-12 gap-4 items-stretch">
+        <div class="md:col-span-5 flex flex-col justify-center space-y-2">
+          <button onclick="showLayer('outer')" id="btn-layer-outer" class="layer-btn text-left p-3.5 rounded-xl border-2 border-[var(--primary)] bg-[var(--secondary)] transition">
+            <div class="flex justify-between items-center">
+              <span class="font-bold text-sm">面纸 · Outer Liner (Top Liner)</span>
+              <span class="text-xs px-2 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)]">纸箱外表面</span>
+            </div>
+            <div class="text-xs text-[var(--muted-foreground)] mt-1">直接朝外展示与印刷：Kraftliner 或仿牛卡 Testliner 1</div>
+          </button>
+
+          <button onclick="showLayer('fluting')" id="btn-layer-fluting" class="layer-btn text-left p-3.5 rounded-xl border border-[var(--border)] bg-[var(--background)] transition">
+            <div class="flex justify-between items-center">
+              <span class="font-bold text-sm">波浪芯层 · Fluting / Corrugating Medium</span>
+              <span class="text-xs px-2 py-0.5 rounded border border-[var(--border)]">波浪夹芯 ╱╲╱╲</span>
+            </div>
+            <div class="text-xs text-[var(--muted-foreground)] mt-1">起拱架抗压与缓冲减震：高强瓦楞原纸 Fluting</div>
+          </button>
+
+          <button onclick="showLayer('inner')" id="btn-layer-inner" class="layer-btn text-left p-3.5 rounded-xl border border-[var(--border)] bg-[var(--background)] transition">
+            <div class="flex justify-between items-center">
+              <span class="font-bold text-sm">里纸 · Inner Liner (Back Liner)</span>
+              <span class="text-xs px-2 py-0.5 rounded border border-[var(--border)]">纸箱内壁</span>
+            </div>
+            <div class="text-xs text-[var(--muted-foreground)] mt-1">封底贴合支撑：普通再生箱板纸 Testliner 2 / 3</div>
+          </button>
+        </div>
+
+        <div class="md:col-span-7 bg-[var(--background)] border border-[var(--border)] rounded-xl p-5 flex flex-col justify-between" id="layer-detail">
+          <div>
+            <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]" id="ld-tag">当前选中：纸箱最外层面纸（Outer Liner）</div>
+            <h3 class="text-lg font-bold mt-1" id="ld-title">牛卡纸 (Kraftliner) vs 仿牛卡纸 (Testliner 1)</h3>
+            <p class="text-sm text-[var(--muted-foreground)] mt-2 leading-relaxed" id="ld-desc">
+              位于纸箱最外侧，既要承受运输堆码与折角拉力，又要直接印刷商标图案。真牛卡（Kraftliner）采用 ≥80% 原生本色长纤木浆（UKP）；中国俗称的“仿牛卡纸”在国际贸易中即高等级 <strong>Testliner 1（Imitation Kraftliner）</strong>，用 100% OCC 废纸经表面除杂、牛皮棕黄染色、光泽压榨与表面施胶制成，性价比极高。
+            </p>
+          </div>
+          <div class="grid grid-cols-3 gap-3 mt-4 pt-3 border-t border-[var(--border)] text-xs" id="ld-metrics">
+            <div><span class="text-[var(--muted-foreground)] block">核心考核指标</span><strong class="text-sm">耐破度 Burst + 环压 RCT</strong></div>
+            <div><span class="text-[var(--muted-foreground)] block">外观指标</span><strong class="text-sm">低尘埃度 Dirt Count</strong></div>
+            <div><span class="text-[var(--muted-foreground)] block">主流定量范围</span><strong class="text-sm">110 – 200 g/m²</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Comparison Table -->
+      <div class="overflow-x-auto border border-[var(--border)] rounded-xl">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-[var(--secondary)] text-[var(--secondary-foreground)]">
+            <tr>
+              <th class="p-3 font-semibold">对比维度</th>
+              <th class="p-3 font-semibold">高强瓦楞原纸 (Fluting)</th>
+              <th class="p-3 font-semibold">仿牛卡 / 测试挂面纸 (Testliner 1/2/3)</th>
+              <th class="p-3 font-semibold">纯木浆牛卡纸 (Kraftliner)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[var(--border)]">
+            <tr>
+              <td class="p-3 font-medium">纸箱位置与用途</td>
+              <td class="p-3">中间压波浪芯层，抗压减震，不外露</td>
+              <td class="p-3">TL1 做外层面纸（印字美观）；TL2/3 做内层里纸</td>
+              <td class="p-3">重型包装、冷链防潮出口箱最外层面纸</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-medium">原料构成</td>
+              <td class="p-3">100% 废纸 (OCC)</td>
+              <td class="p-3">100% 废纸 (OCC) + 施胶淀粉 + 棕黄染料</td>
+              <td class="p-3">≥80% 原生本色针叶木长纤木浆 (UKP)</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-medium">关键物理指标</td>
+              <td class="p-3">环压 (RCT)、平压 (CMT)；不看重黑点</td>
+              <td class="p-3">耐破度 (Burst)、环压 (RCT)、低尘埃度、平滑度</td>
+              <td class="p-3">极高耐破度、耐折度、撕裂度、防水 Cobb 值</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 2: Liner vs Ply & Fiber Rule -->
+    <section id="sec-ply" class="tab-section bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 shadow-sm space-y-5">
+      <div>
+        <h2 class="text-xl font-bold">二、核心辨析：Liner vs Ply，以及为什么“面层必须用长纤维”？</h2>
+        <p class="text-sm text-[var(--muted-foreground)] mt-1">区分上下游行业术语边界，牢记包装板纸与生活抽纸完全相反的纤维排布规律</p>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-4">
+        <div class="bg-[var(--background)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+          <div class="text-xs font-semibold px-2.5 py-1 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] inline-block">下游：纸箱包装厂 (Box Plant)</div>
+          <h3 class="text-base font-bold">叫 Liner（指一整卷独立的成品原纸）</h3>
+          <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+            纸箱厂买来三卷原纸复合：外表面那卷叫 <strong>Outer Liner（面纸）</strong>，中间波浪纸叫 <strong>Fluting（芯纸）</strong>，内壁那卷叫 <strong>Inner Liner（里纸）</strong>。
+          </p>
+        </div>
+
+        <div class="bg-[var(--background)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+          <div class="text-xs font-semibold px-2.5 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] inline-block">上游：造纸厂双长网纸机 (Paper Mill)</div>
+          <h3 class="text-base font-bold">叫 Ply（指同一张纸内部的湿态复合层）</h3>
+          <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+            造纸机用上下两张长网把两股湿纸浆压合成<strong>同一张 Testliner</strong>。撕开这张纸横截面：上面薄层叫 <strong>Top Ply（面层，约30%）</strong>，下面厚层叫 <strong>Bottom Ply（底层，约70%）</strong>。
+          </p>
+        </div>
+      </div>
+
+      <!-- Memory Lock Card: Long vs Short Fiber -->
+      <div class="bg-[var(--secondary)] border border-[var(--border)] rounded-xl p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-base font-bold">防混淆口诀：做 Testliner（仿牛卡）到底哪层用长纤维？</h3>
+          <span class="text-xs font-semibold px-2.5 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)]">黄金铁律：面层长纤 · 底层短纤</span>
+        </div>
+        <div class="grid md:grid-cols-2 gap-4 text-sm">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4">
+            <div class="font-bold mb-1">✅ 面层 Top Ply（约 30%）= 用【长纤维】！</div>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+              <strong>防折角“爆线（Cracking）”</strong>：纸板折成 90° 做纸箱棱角时，最外表面受最大拉伸力！如果面层铺短纤维，一折角表面直接崩裂露底。必须用<strong>洗干净（浮选除黑点）+ 盘磨打强后的长纤维</strong>铺面层，既抗拉高耐破，又平整适印。
+            </p>
+          </div>
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4">
+            <div class="font-bold mb-1">✅ 底层 Bottom Ply（约 70%）= 用【短纤维】！</div>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+              <strong>填肚子增硬挺 + 免磨省电</strong>：筛剩下的短纤维拉力虽弱，但细密紧实，藏在看不见的底层占大头厚度，能把纸板<strong>环压硬挺度（RCT，防塌箱）</strong>撑起来，且短纤不进盘磨机，省去近一半打浆电费！（注：只有抽纸/卫生纸才是面层用短纤求柔软。）
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: Pulping Fractionation vs Papermaking Mode Switcher -->
+    <section id="sec-process" class="tab-section bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 shadow-sm space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-bold">三、OCC 制浆“分级打浆”与抄纸“分层 / 混抄”切换模拟</h2>
+          <p class="text-sm text-[var(--muted-foreground)] mt-1">制浆车间永远先分级（只磨长纤、不磨短纤）；抄纸车间按目标纸种切换阀门</p>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="setPaperMode('testliner')" id="mode-tl" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] transition">
+            模式 A：生产 Testliner 仿牛卡（分层抄造）
+          </button>
+          <button onclick="setPaperMode('fluting')" id="mode-fl" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] transition">
+            模式 B：生产 Fluting 高强瓦（双池混抄）
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-[var(--background)] border border-[var(--border)] rounded-xl p-5 space-y-4">
+        <div class="grid md:grid-cols-3 gap-3 text-sm items-center">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5">
+            <div class="text-xs text-[var(--muted-foreground)] font-semibold">第 1 步：制浆分级 (275 t/d)</div>
+            <div class="font-bold mt-1">FZJ-20 碎解 → DFSL 多级分级筛</div>
+            <p class="text-xs text-[var(--muted-foreground)] mt-1">将同一锅 OCC 精准拆为 0.8% 短纤与 0.8% 长纤两路（Selective Refining 分级处理）。</p>
+          </div>
+
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 space-y-2">
+            <div class="text-xs text-[var(--muted-foreground)] font-semibold">第 2 步：差异化精制入池</div>
+            <div class="text-xs p-2 rounded bg-[var(--secondary)]">
+              <strong>4# 成浆池（长纤）</strong>：除渣 + GFT 浮选除黑点 + <strong>2台盘磨机打浆提强</strong>
+            </div>
+            <div class="text-xs p-2 rounded border border-[var(--border)]">
+              <strong>2# 成浆池（短纤）</strong>：除渣 + 多网洗涤浓缩（<strong>免磨浆，防化浆糊、省电</strong>）
+            </div>
+          </div>
+
+          <div class="bg-[var(--card)] border-2 border-[var(--primary)] rounded-lg p-3.5" id="pm-route-box">
+            <div class="text-xs font-semibold text-[var(--muted-foreground)]" id="pm-route-tag">第 3 步：双长网分层成形（不混合！）</div>
+            <div class="font-bold mt-1" id="pm-route-title">Testliner / 仿牛卡标准路线</div>
+            <p class="text-xs text-[var(--muted-foreground)] mt-1 leading-relaxed" id="pm-route-desc">
+              • <strong>4#长纤池 → 8#抄前池 → 2#上长网 (Top Ply 面层)</strong>：保外观洁净与耐破防爆线；<br/>
+              • <strong>2#短纤池 → 7#抄前池 → 1#主长网 (Bottom Ply 底层)</strong>：保厚度与环压挺度。
+            </p>
+          </div>
+        </div>
+
+        <div class="text-xs text-[var(--muted-foreground)] pt-2 border-t border-[var(--border)]">
+          <strong>质量承诺边界说明：</strong>表面黑点（尘埃度 Dirt Count）由筛选、除渣与浮选设备闭环保证；而成纸耐破度绝对上限取决于废纸原料纤维品质（若采用埃及本地多次回用 OCC 欲生产高档 Kraftliner，面网可掺配进口长纤美废 AOCC 或本色木浆 UKP）。
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: Wastewater Closed-Loop Deep Q&A -->
+    <section id="sec-water" class="tab-section bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 shadow-sm space-y-5">
+      <div>
+        <h2 class="text-xl font-bold">四、造纸污水处理深度 Q&amp;A：两级 CAFP 气浮 + 高浓生化闭环</h2>
+        <p class="text-sm text-[var(--muted-foreground)] mt-1">厘清“为什么生化后还要再除一次 SS”、“为什么不全用沉淀池”与“盲分污泥如何留活菌”</p>
+      </div>
+
+      <!-- Process Flow Strip -->
+      <div class="grid sm:grid-cols-4 gap-3 text-xs">
+        <div class="bg-[var(--background)] border border-[var(--border)] rounded-xl p-3.5">
+          <span class="font-bold block text-sm">① 一级 CAFP-300 气浮</span>
+          <span class="text-[var(--muted-foreground)] block mt-1">相当于“初沉” (Q≈6800m³/d)</span>
+          <p class="mt-2 leading-relaxed">加 PAC/PAM 捞除<strong>物理悬浮物</strong>（碎纸毛、泥沙、胶粘物），SS 从 1000 降至 50 mg/L。<strong>75% 水直回制浆化纸！</strong></p>
+        </div>
+        <div class="bg-[var(--background)] border border-[var(--border)] rounded-xl p-3.5">
+          <span class="font-bold block text-sm">② 25% 旁路进高浓生化</span>
+          <span class="text-[var(--muted-foreground)] block mt-1">肾脏式脱毒 (Q=1800m³/d)</span>
+          <p class="mt-2 leading-relaxed">高浓溶解有机物（COD 4000mg/L）喂给细菌吃掉，COD 降至 500，但<strong>繁殖出大量细菌团块（MLSS 达 3000–8000mg/L）</strong>！</p>
+        </div>
+        <div class="bg-[var(--background)] border border-[var(--border)] rounded-xl p-3.5">
+          <span class="font-bold block text-sm">③ 二级 CAFP-100 气浮</span>
+          <span class="text-[var(--muted-foreground)] block mt-1">相当于“二沉” (泥水分离)</span>
+          <p class="mt-2 leading-relaxed">把生化池带出的<strong>生物菌泥（新 SS）</strong>捞干净！约 85% 活菌回流继续吃 COD，15% 剩余污泥去压成 35% 干泥饼。</p>
+        </div>
+        <div class="bg-[var(--secondary)] border border-[var(--border)] rounded-xl p-3.5">
+          <span class="font-bold block text-sm">④ 封闭循环零外排</span>
+          <span class="text-[var(--muted-foreground)] block mt-1">出水 COD≤500, SS≤50mg/L</span>
+          <p class="mt-2 leading-relaxed">配合专有药剂 X 阻断阴离子垃圾（DCS）积累，全厂循环回用（高压喷淋洗网毯建议串接精密过滤器）。</p>
+        </div>
+      </div>
+
+      <!-- Expandable Accordions for the 3 Classic Questions -->
+      <div class="space-y-3">
+        <details class="group bg-[var(--background)] border border-[var(--border)] rounded-xl p-4" open>
+          <summary class="font-bold text-sm cursor-pointer list-none flex justify-between items-center">
+            <span>Q1：进生化前 SS 已经降到 50 mg/L 了，为什么生化降完 COD 后还要再过一台 CAFP-100 降 SS？</span>
+            <span class="text-xs text-[var(--muted-foreground)]">点击展开/收起</span>
+          </summary>
+          <p class="text-sm text-[var(--muted-foreground)] mt-3 leading-relaxed">
+            因为生化处理的本质是<strong>“把看不见的溶解态有机物（COD，如淀粉、半纤维素）喂给细菌吃，繁殖转化成看得见的微生物菌体（活性污泥 Biomass）”</strong>。每天削减约 6.3 吨 COD 就会新长出 2～3 吨干菌泥，从生化反应器流出来的水其实是浑浊的“菌泥汤”（MLSS 高达 3000–8000 mg/L），所以后面必须配二级气浮做泥水分离。
+          </p>
+        </details>
+
+        <details class="group bg-[var(--background)] border border-[var(--border)] rounded-xl p-4">
+          <summary class="font-bold text-sm cursor-pointer list-none flex justify-between items-center">
+            <span>Q2：既然 CAFP 气浮占地只有沉淀池的 1/5，为什么大量市政污水厂仍坚持用混凝土初沉池、二沉池？</span>
+            <span class="text-xs text-[var(--muted-foreground)]">点击展开/收起</span>
+          </summary>
+          <div class="text-sm text-[var(--muted-foreground)] mt-3 space-y-1.5 leading-relaxed">
+            <p>1. <strong>运行成本账</strong>：混凝土二沉池靠免费的地球引力沉降，0 药剂费、极低电费；CAFP 必须 24h 投加 PAC/PAM 药剂+曝气耗电，吨水贵 0.3–0.8 元，十万吨级污水厂烧不起。</p>
+            <p>2. <strong>污染物比重</strong>：造纸细小纤维、热熔胶比重近水“爱飘”，适合气泡托浮；市政泥沙和低浓污泥比水重“爱沉”，自然沉底最划算。</p>
+            <p>3. <strong>商业与工期账</strong>：成套不锈钢 CAFP 可在机械厂模块化制造出口，帮埃及客户省去大规模挖坑浇筑混凝土水池的工期。</p>
+          </div>
+        </details>
+
+        <details class="group bg-[var(--background)] border border-[var(--border)] rounded-xl p-4">
+          <summary class="font-bold text-sm cursor-pointer list-none flex justify-between items-center">
+            <span>Q3：二级气浮排泥“一路回流活菌、一路排走死泥”，机器不长眼睛，怎么区分好泥和坏泥？</span>
+            <span class="text-xs text-[var(--muted-foreground)]">点击展开/收起</span>
+          </summary>
+          <p class="text-sm text-[var(--muted-foreground)] mt-3 leading-relaxed">
+            <strong>机器完全不挑拣，而是通过三通阀门按比例盲分（如 85% 回流 + 15% 排走）！</strong> 就像“老面发馒头留种”一样，只要每天排走的 15% 刚好等于当天新繁殖出来的 15% 增量，池内细菌每 7～10 天（<strong>污泥龄 SRT</strong>）就会整体换血更新一轮，菌群永远处于青壮年旺盛期；同时“气浮+沉淀”一体机底部锥斗也会自然优先排出沉底的矿化重渣。
+          </p>
+        </details>
+      </div>
+    </section>
+
+    <!-- SECTION 5: Interactive Paper Machine Output & Speed Calculator -->
+    <section id="sec-calc" class="tab-section bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 shadow-sm space-y-5">
+      <div>
+        <h2 class="text-xl font-bold">五、纸机产能与车速实时验算器（预载埃及亚历山大客户指标）</h2>
+        <p class="text-sm text-[var(--muted-foreground)] mt-1">
+          拖动滑块即可直观验证：客户要求净纸宽 3850 mm、基准定量 120 g/m² 时，300 m/min 与 415 m/min 的真实日产差距
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-12 gap-5 items-center">
+        <div class="md:col-span-7 bg-[var(--background)] border border-[var(--border)] rounded-xl p-5 space-y-4">
+          <div>
+            <div class="flex justify-between text-sm mb-1">
+              <label class="font-medium">净纸宽 Trim Width (mm)</label>
+              <span class="font-bold" id="val-trim">3850 mm</span>
+            </div>
+            <input type="range" id="inp-trim" min="2400" max="5600" step="50" value="3850" oninput="calcTPD()" class="w-full" />
+            <div class="flex gap-2 mt-1">
+              <button onclick="setCalcPreset(3850, 415, 120)" class="text-xs px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">客户要求: 3850mm / 415m/min</button>
+              <button onclick="setCalcPreset(3850, 300, 120)" class="text-xs px-2 py-0.5 rounded border border-[var(--border)]">3850mm 跑 300m/min (仅182吨)</button>
+              <button onclick="setCalcPreset(4500, 300, 120)" class="text-xs px-2 py-0.5 rounded border border-[var(--border)]">原稿二手机: 4500mm / 300m/min</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-sm mb-1">
+              <label class="font-medium">实际工作车速 Working Speed (m/min)</label>
+              <span class="font-bold" id="val-speed">415 m/min</span>
+            </div>
+            <input type="range" id="inp-speed" min="150" max="650" step="5" value="415" oninput="calcTPD()" class="w-full" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-sm mb-1">
+              <label class="font-medium">纸张定量 Basis Weight (g/m², 客户范围 80–200)</label>
+              <span class="font-bold" id="val-gsm">120 g/m²</span>
+            </div>
+            <input type="range" id="inp-gsm" min="80" max="220" step="5" value="120" oninput="calcTPD()" class="w-full" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-sm mb-1">
+              <label class="font-medium">综合抄造与复卷成品率 Overall Efficiency (%)</label>
+              <span class="font-bold" id="val-eff">91 %</span>
+            </div>
+            <input type="range" id="inp-eff" min="80" max="98" step="1" value="91" oninput="calcTPD()" class="w-full" />
+          </div>
+        </div>
+
+        <div class="md:col-span-5 bg-[var(--secondary)] border border-[var(--border)] rounded-xl p-5 space-y-4">
+          <div>
+            <div class="text-xs font-semibold text-[var(--muted-foreground)]">核算实际稳定日产量 (Actual Output)</div>
+            <div class="text-3xl font-bold mt-1" id="res-tpd">251.2 TPD</div>
+            <div class="text-xs mt-1 font-medium" id="res-status">✅ 满足客户 250 TPD 产能目标</div>
+          </div>
+
+          <div class="pt-3 border-t border-[var(--border)] space-y-2 text-xs">
+            <div class="flex justify-between">
+              <span class="text-[var(--muted-foreground)]">100% 理论满负荷卷取量：</span>
+              <strong id="res-gross">276.0 TPD</strong>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-[var(--muted-foreground)]">达产 250 TPD 所需最低工作车速：</span>
+              <strong id="res-req-speed">413 m/min</strong>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-[var(--muted-foreground)]">建议纸机结构设计车速：</span>
+              <strong id="res-des-speed">450 – 500 m/min</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: Searchable English Glossary & Pitch Copy -->
+    <section id="sec-english" class="tab-section bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 shadow-sm space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-bold">六、造纸与环保外贸高频英语速查 &amp; 实战话术</h2>
+          <p class="text-sm text-[var(--muted-foreground)] mt-1">支持中英文实时检索，也可开启“遮挡中文自测”记忆单词</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input type="text" id="gloss-search" oninput="filterGlossary()" placeholder="搜索术语 (如 Ply, RCT, DAF, 盘磨)..."
+                 class="px-3 py-1.5 rounded-lg text-sm bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] focus:outline-none" />
+          <button onclick="toggleQuizMode()" id="quiz-btn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)]">
+            遮挡中文自测：关
+          </button>
+        </div>
+      </div>
+
+      <div class="grid sm:grid-cols-2 md:grid-cols-3 gap-3" id="glossary-grid"></div>
+
+      <!-- One-click copy English pitches -->
+      <div class="pt-4 border-t border-[var(--border)] space-y-3">
+        <h3 class="text-base font-bold">对外商务技术沟通实战英文金句（点击一键复制发给外商）</h3>
+        <div class="space-y-2.5 text-sm" id="pitch-list"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const layerData = {
+      outer: {
+        tag: "当前选中：纸箱最外层面纸（Outer Liner / Top Liner）",
+        title: "牛卡纸 (Kraftliner) vs 仿牛卡纸 (Testliner 1)",
+        desc: "位于瓦楞纸箱最外表面，直接承受折弯拉伸、堆码冲击并用于印刷。真牛卡（Kraftliner）用原生本色针叶木浆（UKP）制造；中国说的“仿牛卡纸”对应国际标准 Testliner 1（Imitation Kraftliner），用 100% OCC 废纸经双长网分层（长纤净面）、牛皮棕黄染色、光泽压榨与表面施胶制成。",
+        m1: ["核心考核指标", "耐破度 Burst + 环压 RCT"],
+        m2: ["外观核心指标", "低尘埃度 Dirt Count"],
+        m3: ["常见克重范围", "110 – 200 g/m²"]
+      },
+      fluting: {
+        tag: "当前选中：中间波浪瓦楞芯层（Fluting / Corrugating Medium）",
+        title: "高强瓦楞原纸 (High-Performance Fluting)",
+        desc: "在瓦楞纸板机上被热压成 U 型/V 型波浪拱形结构，夹在面纸与里纸之间，相当于桥梁桁架，起抗压支撑与缓冲减震作用。因为藏在夹层内部看不见，所以不在乎微小黑点，也不需要正反分层，可将长短纤混合抄造。",
+        m1: ["核心考核指标", "环压 RCT + 平压 CMT"],
+        m2: ["抄造模式", "长短纤双池混合抄造"],
+        m3: ["常见克重范围", "80 – 140 g/m²"]
+      },
+      inner: {
+        tag: "当前选中：纸箱最内壁里纸（Inner Liner / Back Liner）",
+        title: "普通再生箱板纸 (Testliner 2 / Testliner 3)",
+        desc: "贴合在瓦楞芯纸内侧形成封闭箱体结构，配合面纸共同承担纸箱整体抗压强度（BCT），对表面染色与印刷平滑度要求低于外层面纸，可充分利用高比例本地回收废纸（Local OCC）生产。",
+        m1: ["核心考核指标", "环压强度 RCT + 层间结合"],
+        m2: ["原料优势", "100% 本地 OCC 低成本"],
+        m3: ["常见克重范围", "105 – 175 g/m²"]
+      }
+    };
+
+    function showLayer(key) {
+      const d = layerData[key];
+      document.getElementById("ld-tag").textContent = d.tag;
+      document.getElementById("ld-title").textContent = d.title;
+      document.getElementById("ld-desc").textContent = d.desc;
+      document.getElementById("ld-metrics").innerHTML = `
+        <div><span class="text-[var(--muted-foreground)] block">${d.m1[0]}</span><strong class="text-sm">${d.m1[1]}</strong></div>
+        <div><span class="text-[var(--muted-foreground)] block">${d.m2[0]}</span><strong class="text-sm">${d.m2[1]}</strong></div>
+        <div><span class="text-[var(--muted-foreground)] block">${d.m3[0]}</span><strong class="text-sm">${d.m3[1]}</strong></div>
+      `;
+      ["outer", "fluting", "inner"].forEach(k => {
+        const btn = document.getElementById("btn-layer-" + k);
+        if (k === key) {
+          btn.className = "layer-btn text-left p-3.5 rounded-xl border-2 border-[var(--primary)] bg-[var(--secondary)] transition";
+        } else {
+          btn.className = "layer-btn text-left p-3.5 rounded-xl border border-[var(--border)] bg-[var(--background)] transition";
+        }
+      });
+    }
+
+    function setPaperMode(mode) {
+      const tlBtn = document.getElementById("mode-tl");
+      const flBtn = document.getElementById("mode-fl");
+      const tag = document.getElementById("pm-route-tag");
+      const title = document.getElementById("pm-route-title");
+      const desc = document.getElementById("pm-route-desc");
+      if (mode === "testliner") {
+        tlBtn.className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] transition";
+        flBtn.className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] transition";
+        tag.textContent = "第 3 步：双长网分层成形（Stratified 2-Ply，绝不混合！）";
+        title.textContent = "Testliner / 仿牛卡标准路线";
+        desc.innerHTML = "• <strong>4#长纤池 → 8#抄前池 → 2#上长网 (Top Ply 面层)</strong>：保外观无黑点与折角不爆线；<br/>• <strong>2#短纤池 → 7#抄前池 → 1#主长网 (Bottom Ply 底层)</strong>：填实厚度并撑起环压挺度。";
+      } else {
+        flBtn.className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] transition";
+        tlBtn.className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] transition";
+        tag.textContent = "第 3 步：双池混合抄造（Mixed Forming，高产稳速）";
+        title.textContent = "Fluting / 高强瓦楞芯纸路线";
+        desc.innerHTML = "• <strong>2#短纤池 + 4#精磨长纤池按比例连通混合</strong> → 同时喂给上下两张长网；<br/>• 长纤均匀作骨架、短纤均匀作填充，无需区分正反面，运行车速最高。";
+      }
+    }
+
+    function calcTPD() {
+      const trim = parseFloat(document.getElementById("inp-trim").value);
+      const speed = parseFloat(document.getElementById("inp-speed").value);
+      const gsm = parseFloat(document.getElementById("inp-gsm").value);
+      const eff = parseFloat(document.getElementById("inp-eff").value);
+
+      document.getElementById("val-trim").textContent = trim + " mm";
+      document.getElementById("val-speed").textContent = speed + " m/min";
+      document.getElementById("val-gsm").textContent = gsm + " g/m²";
+      document.getElementById("val-eff").textContent = eff + " %";
+
+      const gross = (trim / 1000.0) * speed * gsm * 1440.0 / 1000000.0;
+      const net = gross * (eff / 100.0);
+      const reqSpeed = 250.0 * 1000000.0 / ((trim / 1000.0) * gsm * 1440.0 * (eff / 100.0));
+      const desSpeed = Math.ceil((reqSpeed * 1.12) / 50) * 50;
+
+      document.getElementById("res-tpd").textContent = net.toFixed(1) + " TPD";
+      document.getElementById("res-gross").textContent = gross.toFixed(1) + " TPD";
+      document.getElementById("res-req-speed").textContent = Math.round(reqSpeed) + " m/min";
+      document.getElementById("res-des-speed").textContent = desSpeed + " m/min 级";
+
+      const st = document.getElementById("res-status");
+      if (net >= 248) {
+        st.textContent = "✅ 满足客户 250 TPD 产能目标";
+      } else {
+        st.textContent = "⚠️ 未达 250 TPD 目标（缺口 " + (250 - net).toFixed(1) + " 吨/天）";
+      }
+    }
+
+    function setCalcPreset(t, s, g) {
+      document.getElementById("inp-trim").value = t;
+      document.getElementById("inp-speed").value = s;
+      document.getElementById("inp-gsm").value = g;
+      calcTPD();
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll(".tab-btn").forEach(b => {
+        if (b.dataset.tab === tabId) {
+          b.className = "tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium bg-[var(--primary)] text-[var(--primary-foreground)] transition";
+        } else {
+          b.className = "tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] transition";
+        }
+      });
+      document.querySelectorAll(".tab-section").forEach(sec => {
+        sec.style.display = (tabId === "all" || sec.id === tabId) ? "block" : "none";
+      });
+    }
+
+    const glossary = [
+      ["Fluting / Corrugating Medium", "高强瓦楞原纸 / 芯纸", "纸箱夹层波浪纸，看重 RCT 与 CMT"],
+      ["Testliner (TL1 / TL2 / TL3)", "测试挂面纸 / 仿牛卡纸", "100%废纸箱板纸，TL1即国内仿牛卡"],
+      ["Kraftliner", "纯木浆牛卡纸", "≥80%原生本色长纤木浆挂面纸板"],
+      ["Outer Liner / Inner Liner", "面纸 / 里纸", "【纸箱厂术语】纸板外表面纸与内壁纸"],
+      ["Top Ply / Bottom (Base) Ply", "面层 / 底层", "【造纸厂术语】双长网单张纸内部上下层"],
+      ["Double Fourdrinier / Twin-Wire", "双长网造纸机", "两张长网湿态复合抄造两层纸"],
+      ["OCC (Old Corrugated Containers)", "废旧瓦楞纸箱（黄板纸）", "AOCC美废 / EOCC欧废 / Local OCC本地废纸"],
+      ["UKP (Unbleached Kraft Pulp)", "本色硫酸盐木浆", "原生长纤木浆板，掺入面层提耐破"],
+      ["Fractionating Screen", "分级筛", "将废纸浆筛分为长纤维与短纤维两路"],
+      ["Selective Refining", "分级打浆", "只进盘磨打长纤，短纤免磨省电保滤水"],
+      ["Bursting Strength / Burst Index", "耐破强度 / 耐破指数", "牛卡与仿牛卡核心抗爆裂指标"],
+      ["RCT (Ring Crush Test)", "环压强度", "箱板纸与瓦楞纸核心抗压立箱挺度指标"],
+      ["Dirt Count / Stickies", "尘埃度 / 胶粘物", "决定纸面洁净度与有无黑点热熔胶"],
+      ["Trim Width / Reel Width", "净纸宽 / 卷取纸宽", "客户要求：Trim 3850mm, Reel 3910mm"],
+      ["AC VFD Sectional Drive", "交流变频独立分部传动", "交流异步变频电机 + 变频器闭环分部控制"],
+      ["CAF / DAF Flotation", "涡凹气浮 / 溶气气浮", "一级除物理纸毛SS，二级除生物菌泥SS"],
+      ["MLSS / Biomass", "混合液悬浮污泥 / 生物菌泥", "生化反应器内吃COD繁殖出的细菌团块"],
+      ["RAS / WAS & SRT", "污泥回流 / 剩余污泥 & 泥龄", "按比例回流活菌、排走增量控制菌群年轻化"],
+      ["Anionic Trash (DCS)", "阴离子垃圾", "封闭水循环中积累的溶解与胶体有害物"]
+    ];
+
+    let quizMode = false;
+    function renderGlossary(filter = "") {
+      const q = filter.trim().toLowerCase();
+      const grid = document.getElementById("glossary-grid");
+      grid.innerHTML = glossary
+        .filter(([en, cn, note]) => !q || en.toLowerCase().includes(q) || cn.toLowerCase().includes(q) || note.toLowerCase().includes(q))
+        .map(([en, cn, note]) => `
+          <div onclick="this.querySelector('.cn-part').classList.toggle('opacity-0')" class="bg-[var(--background)] border border-[var(--border)] rounded-xl p-3.5 cursor-pointer transition">
+            <div class="font-bold text-sm text-[var(--foreground)]">${en}</div>
+            <div class="cn-part transition-opacity duration-200 ${quizMode ? 'opacity-0' : ''}">
+              <div class="text-xs font-semibold mt-1 text-[var(--foreground)]">${cn}</div>
+              <div class="text-xs text-[var(--muted-foreground)] mt-0.5">${note}</div>
+            </div>
+          </div>
+        `).join("");
+    }
+
+    function filterGlossary() {
+      renderGlossary(document.getElementById("gloss-search").value);
+    }
+
+    function toggleQuizMode() {
+      quizMode = !quizMode;
+      document.getElementById("quiz-btn").textContent = quizMode ? "遮挡中文自测：开 (点击卡片显隐)" : "遮挡中文自测：关";
+      filterGlossary();
+    }
+
+    const pitches = [
+      {
+        label: "话术 1：解释双长网分层做 Testliner 仿牛卡（长纤做面、短纤做底）",
+        en: "After fiber fractionation, the cleaned and refined long fibers are fed to the Top Ply to ensure high burst strength, crack resistance on box folding, and a speck-free printing surface; meanwhile, the unrefined short fibers form the Bottom Ply for bulk, stiffness (RCT), and lower refining power consumption."
+      },
+      {
+        label: "话术 2：解释 Testliner（分层）与 Fluting（混抄）的柔性切换",
+        en: "For Testliner / Imitation Kraftliner, we run stratified two-ply forming; when switching to Fluting, the short-fiber and refined long-fiber chests are blended together to maximize runnability and machine speed."
+      },
+      {
+        label: "话术 3：解释为什么生化降 COD 后还必须配二级气浮除 SS",
+        en: "During biological treatment, dissolved COD is consumed by bacteria and converted into new biological sludge (biomass), raising mixed-liquor SS significantly. Therefore, a Secondary Flotation Unit (CAFP-100) is installed right after the bioreactor to separate the biomass—returning active sludge to the reactor while discharging excess sludge for dewatering."
+      }
+    ];
+
+    function renderPitches() {
+      document.getElementById("pitch-list").innerHTML = pitches.map((p, idx) => `
+        <div class="bg-[var(--background)] border border-[var(--border)] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-semibold text-[var(--muted-foreground)] mb-1">${p.label}</div>
+            <div class="text-sm font-medium leading-relaxed">${p.en}</div>
+          </div>
+          <button onclick="copyPitch(${idx}, this)" class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)]">
+            复制英文
+          </button>
+        </div>
+      `).join("");
+    }
+
+    function copyPitch(idx, btn) {
+      navigator.clipboard.writeText(pitches[idx].en);
+      const old = btn.textContent;
+      btn.textContent = "已复制 ✓";
+      setTimeout(() => { btn.textContent = old; }, 1500);
+    }
+
+    calcTPD();
+    renderGlossary();
+    renderPitches();
+  </script>
+</body>
+</html>
