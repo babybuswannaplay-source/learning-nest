@@ -4,3 +4,7 @@
 ## 云服务器与命令行
 
 - [阿里云 Cloud Shell、Workbench 与命令行工具：问答记录](阿里云CloudShell与Workbench_QA_交给Workbuddy.md)：保留关于服务器、网站、PowerShell、OpenSSH、CLI、终端和 Shell 的完整问答，以及请 Workbuddy 重新讲解的要求。
+
+## 机械设计
+
+- [压力容器盖型：内开自紧式、外开式与 2 MPa 选型](机械设计/压力容器盖型：内开自紧式、外开式与2MPa选型.md)：区分开启方式与锁紧结构，整理蒸煮锅盖子的常见选型思路。
