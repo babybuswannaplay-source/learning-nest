@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OAuth 登录笔记：token、授权码与 PKCE</title>
+<style>
+  :root{
+    --ink:#2C2C2A; --ink-2:#5F5E5A; --ink-3:#888780;
+    --line:#E4E1D8; --card:#FFFFFF; --bg:#F7F6F2;
+    --blue:#185FA5; --blue-bg:#E6F1FB; --blue-ink:#0C447C;
+    --red:#A32D2D; --red-bg:#FCEBEB; --red-ink:#791F1F;
+    --green:#3B6D11; --green-bg:#EAF3DE; --green-ink:#27500A;
+    --amber:#BA7517; --amber-bg:#FAEEDA; --amber-ink:#854F0B;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; padding:40px 20px 80px;
+    background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    font-size:15px; line-height:1.75;
+    -webkit-font-smoothing:antialiased;
+  }
+  .page{max-width:760px; margin:0 auto}
+  header.title{margin-bottom:36px; padding-bottom:24px; border-bottom:2px solid var(--ink)}
+  header.title h1{font-size:26px; line-height:1.4; margin:0 0 10px; font-weight:600; letter-spacing:-0.02em}
+  header.title p{margin:0; color:var(--ink-2); font-size:14px}
+  .meta{margin-top:14px; font-size:13px; color:var(--ink-3)}
+  .meta span+span:before{content:"·"; margin:0 8px}
+
+  nav.toc{
+    background:var(--card); border:1px solid var(--line); border-radius:12px;
+    padding:18px 22px; margin-bottom:36px;
+  }
+  nav.toc h2{font-size:13px; margin:0 0 10px; color:var(--ink-3); font-weight:500; letter-spacing:0.04em}
+  nav.toc ol{margin:0; padding-left:20px; font-size:14px; line-height:2}
+  nav.toc a{color:var(--ink); text-decoration:none; border-bottom:1px solid var(--line)}
+  nav.toc a:hover{color:var(--blue); border-color:var(--blue)}
+
+  section{margin-bottom:44px}
+  h2{
+    font-size:20px; font-weight:600; margin:0 0 6px;
+    padding-left:12px; border-left:4px solid var(--blue); line-height:1.4;
+  }
+  h3{font-size:16px; font-weight:600; margin:26px 0 8px; color:var(--ink)}
+  h4{font-size:14px; font-weight:600; margin:18px 0 6px; color:var(--ink-2)}
+  p{margin:10px 0}
+  ul,ol{padding-left:22px; margin:10px 0}
+  li{margin:6px 0}
+  strong{font-weight:600}
+  code{
+    font-family:"SF Mono",Menlo,Consolas,monospace; font-size:13px;
+    background:#F1EFE8; padding:2px 6px; border-radius:4px; color:var(--ink);
+  }
+  pre{
+    background:#2C2C2A; color:#F1EFE8; padding:16px 18px; border-radius:10px;
+    overflow-x:auto; font-size:13px; line-height:1.7; margin:14px 0;
+  }
+  pre code{background:none; padding:0; color:inherit; font-size:13px}
+
+  .callout{
+    border-radius:10px; padding:14px 18px; margin:18px 0; font-size:14px; line-height:1.7;
+    border-left:3px solid var(--blue); background:var(--blue-bg); color:var(--blue-ink);
+  }
+  .callout.warn{border-color:var(--amber); background:var(--amber-bg); color:var(--amber-ink)}
+  .callout.danger{border-color:var(--red); background:var(--red-bg); color:var(--red-ink)}
+  .callout.ok{border-color:var(--green); background:var(--green-bg); color:var(--green-ink)}
+  .callout b{font-weight:600}
+  .callout .tag{
+    display:inline-block; font-size:12px; font-weight:600; letter-spacing:0.06em;
+    margin-right:8px; opacity:.85;
+  }
+
+  table{
+    width:100%; border-collapse:collapse; margin:16px 0; font-size:14px;
+    background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden;
+  }
+  th,td{padding:10px 14px; text-align:left; border-bottom:1px solid var(--line); vertical-align:top}
+  th{background:#F1EFE8; font-weight:600; font-size:13px; color:var(--ink-2); white-space:nowrap}
+  tr:last-child td{border-bottom:none}
+  td.en{font-family:"SF Mono",Menlo,monospace; font-size:12.5px; color:var(--blue-ink); white-space:nowrap}
+
+  figure{margin:22px 0; padding:18px; background:var(--card); border:1px solid var(--line); border-radius:12px}
+  figure svg{display:block; width:100%; height:auto}
+  figcaption{margin-top:12px; font-size:13px; color:var(--ink-3); text-align:center}
+
+  .steps{counter-reset:step; margin:18px 0}
+  .step{
+    position:relative; padding:12px 0 12px 46px; border-bottom:1px dashed var(--line);
+  }
+  .step:last-child{border-bottom:none}
+  .step:before{
+    counter-increment:step; content:counter(step);
+    position:absolute; left:0; top:12px;
+    width:26px; height:26px; border-radius:50%;
+    background:var(--blue-bg); color:var(--blue-ink);
+    font-size:13px; font-weight:600; text-align:center; line-height:26px;
+  }
+  .step b{display:block; font-weight:600; margin-bottom:2px}
+  .step span{color:var(--ink-2); font-size:14px}
+
+  .qa{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px 24px; margin:16px 0}
+  .qa dt{font-weight:600; margin-top:16px; font-size:14.5px}
+  .qa dt:first-child{margin-top:0}
+  .qa dd{margin:6px 0 0; color:var(--ink-2); font-size:14px}
+
+  footer{margin-top:56px; padding-top:20px; border-top:1px solid var(--line); font-size:13px; color:var(--ink-3)}
+
+  @media print{
+    body{background:#fff; padding:0; font-size:12pt}
+    nav.toc{page-break-after:always}
+    section{page-break-inside:avoid}
+    pre{background:#F1EFE8; color:var(--ink); border:1px solid var(--line)}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+<header class="title">
+  <h1>OAuth 登录笔记：token、授权码与 PKCE</h1>
+  <p>从一个真实故障出发，讲清"登录时到底发生了什么"</p>
+  <div class="meta">
+    <span>初学者版</span><span>2026-12-08</span><span>配套案例：Gemini Mac 客户端登录失败</span>
+  </div>
+</header>
+
+<nav class="toc">
+  <h2>目录</h2>
+  <ol>
+    <li><a href="#s1">三个"token"，先分清</a></li>
+    <li><a href="#s2">为什么登录要分成两段</a></li>
+    <li><a href="#s3">服务端怎么确认"是你这个 App"</a></li>
+    <li><a href="#s4">真实故障复盘</a></li>
+    <li><a href="#s5">术语速查表（中英对照）</a></li>
+    <li><a href="#s6">自测三问</a></li>
+  </ol>
+</nav>
+
+<!-- ========== 1 ========== -->
+<section id="s1">
+  <h2>一、三个"token"，先分清</h2>
+
+  <p>"token"这个词在计算机里是<strong>泛称</strong>，意思是"一串用来代表某种权利或身份的东西"，中文常译作<strong>令牌</strong>。问题在于不同领域各自造了自己的 token，名字撞在一起，含义却完全不同。</p>
+
+  <p>你最容易混淆的是这两个：</p>
+
+  <table>
+    <tr>
+      <th>名字</th><th>英文</th><th>代表什么</th><th>花不花钱</th>
+    </tr>
+    <tr>
+      <td>访问令牌</td><td class="en">access token</td>
+      <td>告诉服务器"这个请求来自已登录的我"</td>
+      <td>不花。认证动作不产生用量</td>
+    </tr>
+    <tr>
+      <td>模型词元</td><td class="en">model token<br>(LLM token)</td>
+      <td>你输入和它输出的文字被切成的碎片，按数量计费、按数量算上下文长度</td>
+      <td>只有真正发消息、让模型生成时才计</td>
+    </tr>
+  </table>
+
+  <div class="callout">
+    <span class="tag">关键</span>
+    <b>这两个 token 只是名字撞车，本质毫无关系。</b>一个是身份凭证（免费），一个是计费单位（花钱）。判断方法：看它出现在哪一步——出现在认证、授权、放行环节的是门票类；出现在"数你说了多少字"的地方的是计费类。
+  </div>
+
+  <p>完整的"门票家族"其实有三个成员，一次登录里会依次出现：</p>
+
+  <table>
+    <tr><th>名字</th><th>英文</th><th>有效期</th><th>作用</th></tr>
+    <tr>
+      <td>授权码</td><td class="en">authorization code</td>
+      <td>一次性，很短（Google 约 10 分钟）</td>
+      <td>证明"用户同意授权了"，用来换取凭证</td>
+    </tr>
+    <tr>
+      <td>访问令牌</td><td class="en">access token</td>
+      <td>约 1 小时</td>
+      <td>每次请求时出示，证明"我是谁"</td>
+    </tr>
+    <tr>
+      <td>刷新令牌</td><td class="en">refresh token</td>
+      <td>长期，直到手动撤销</td>
+      <td>令牌过期后静默换新的，免得你重新登录</td>
+    </tr>
+  </table>
+
+  <p>类比一下：</p>
+  <ul>
+    <li><strong>授权码</strong> = 取票码。手机上收到的短信验证码，只能去柜台换票，几十秒就作废，被人看到也没用。</li>
+    <li><strong>访问令牌</strong> = 门票 / 手环。进场刷它，但一个小时后失效。</li>
+    <li><strong>刷新令牌</strong> = 会员卡。手环失效了拿它换新的，不用重新走一遍售票处。</li>
+  </ul>
+</section>
+
+<!-- ========== 2 ========== -->
+<section id="s2">
+  <h2>二、为什么登录要分成两段</h2>
+
+  <p>最直觉的做法是"App 里直接填密码"或"浏览器把密码转交给 App"。为什么不用这种方式？因为<strong>密码不能反复交给每一个 App</strong>：</p>
+  <ul>
+    <li>密码泄露了，你只能改密码，而改完所有设备都掉线</li>
+    <li>密码没有"权限范围"的概念，要么全给要么不给</li>
+    <li>密码无法只作废某一台设备</li>
+    <li>密码一旦被 App 存下来，你就永远不知道它拿去做了什么</li>
+  </ul>
+
+  <p>于是流程被拆成两段，中间用一次性的"取票码"衔接：</p>
+
+  <figure>
+    <svg viewBox="0 0 680 340" role="img" xmlns="http://www.w3.org/2000/svg">
+      <title>OAuth 授权码换 token 的完整时序</title>
+      <defs>
+        <marker id="a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+      <rect x="70" y="20" width="120" height="38" rx="8" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.5"/>
+      <text x="130" y="39" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="500" fill="#2C2C2A">浏览器</text>
+      <rect x="280" y="20" width="120" height="38" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
+      <text x="340" y="39" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="500" fill="#0C447C">你的 App</text>
+      <rect x="490" y="20" width="120" height="38" rx="8" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.5"/>
+      <text x="550" y="39" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="500" fill="#2C2C2A">Google</text>
+
+      <path d="M130 58 L130 300" fill="none" stroke="#B4B2A9" stroke-width="0.5" stroke-dasharray="4 4"/>
+      <path d="M340 58 L340 300" fill="none" stroke="#B4B2A9" stroke-width="0.5" stroke-dasharray="4 4"/>
+      <path d="M550 58 L550 300" fill="none" stroke="#B4B2A9" stroke-width="0.5" stroke-dasharray="4 4"/>
+
+      <path d="M130 90 L544 90" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#a1)"/>
+      <text x="142" y="80" font-size="12" fill="#5F5E5A">① 打开登录页，输密码 + 验证码</text>
+
+      <path d="M550 138 L136 138" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#a1)"/>
+      <text x="142" y="128" font-size="12" fill="#5F5E5A">② 校验通过，跳回 localhost?code=xxx</text>
+
+      <path d="M130 186 L334 186" fill="none" stroke="#185FA5" stroke-width="1.5" marker-end="url(#a1)"/>
+      <text x="142" y="176" font-size="12" fill="#185FA5">③ 把授权码交给本机端口</text>
+
+      <path d="M340 240 L544 240" fill="none" stroke="#A32D2D" stroke-width="1.5" marker-end="url(#a1)"/>
+      <text x="352" y="230" font-size="12" fill="#A32D2D">④ 拿授权码 + 校验码换 token</text>
+
+      <path d="M550 290 L346 290" fill="none" stroke="#B4B2A9" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#a1)"/>
+      <text x="352" y="280" font-size="12" fill="#888780">⑤ 返回 access_token</text>
+
+      <text x="70" y="318" font-size="12" fill="#185FA5">①②③ 由浏览器完成</text>
+      <text x="220" y="318" font-size="12" fill="#A32D2D">④⑤ 由 App 自己完成，必须 App 能上网</text>
+    </svg>
+    <figcaption>两段式流程：浏览器只负责验证"人"，App 负责"换票"</figcaption>
+  </figure>
+
+  <div class="callout warn">
+    <span class="tag">重点</span>
+    第 ④ 步是 <b>App 自己发起的网络请求</b>，不是浏览器代劳。所以"网页能打开"并不等于"App 能连上"——这正是一个常见故障来源。浏览器和 App 有各自独立的网络栈，代理设置不一定共享。
+  </div>
+
+  <h3>为什么不让浏览器直接把 token 交给 App</h3>
+  <p>因为这一步要经过浏览器地址栏，而地址栏里的东西会留在历史记录、扩展、代理日志里。token 是长期有效的"真门票"，放进去等于把家门钥匙贴在门上。授权码则不同——它几十秒就作废、只能用一次，正因为它"不值钱"，才敢在公开信道里裸奔。</p>
+</section>
+
+<!-- ========== 3 ========== -->
+<section id="s3">
+  <h2>三、服务端怎么确认"是你这个 App"</h2>
+
+  <p>设身处地想一下 Google 的处境：它收到了一个授权码，有人说"给我发票"。但授权码可能被别人捡到，Google 怎么确认来换票的确实是那个 App 本身，而不是随便一个程序？</p>
+
+  <h3>3.1 为什么不能靠"内置密钥"</h3>
+  <p>传统做法是给客户端发一个密钥（client secret），换票时出示。但装在用户电脑上的软件<strong>藏不住任何秘密</strong>：反编译、抓内存、看进程参数，总能翻出来，而且所有用户用的还是同一个。</p>
+  <p>这类客户端在 OAuth 里有个正式称呼：</p>
+  <ul>
+    <li><strong>机密客户端（confidential client）</strong>：跑在你能控制的服务器上，密钥不会外泄，比如你的网站后端</li>
+    <li><strong>公开客户端（public client）</strong>：装在用户设备上，默认它守不住任何秘密，比如桌面 App、手机 App、浏览器里的前端代码</li>
+  </ul>
+  <p>对公开客户端，OAuth 提供了一套专门方案，叫 <strong>PKCE</strong>。</p>
+
+  <h3>3.2 PKCE：用"指纹"代替"密钥"</h3>
+  <p>PKCE 全称 <code>Proof Key for Code Exchange</code>（RFC 7636），读作 "pixy"。思路是：不靠"藏一个密钥"，而靠"证明你手里有别人没有的东西"。</p>
+
+  <div class="steps">
+    <div class="step">
+      <b>App 本地生成一个随机串 X</b>
+      <span>这个 X 叫 <code>code_verifier</code>，长度 43~128 个字符。它只活在这次登录的进程内存里，用一次就丢。</span>
+    </div>
+    <div class="step">
+      <b>算出 X 的指纹</b>
+      <span>指纹叫 <code>code_challenge</code>，算法是 <code>BASE64URL(SHA256(X))</code>。哈希是单向的，从指纹反推不出 X。</span>
+    </div>
+    <div class="step">
+      <b>登录时只发指纹</b>
+      <span>打开登录页的请求里带上指纹。这一步要经过浏览器地址栏，属于"公开信道"，所以只能发指纹。<br>Google 把指纹和这次授权请求<strong>绑定存档</strong>。</span>
+    </div>
+    <div class="step">
+      <b>换票时把 X 一起发过去</b>
+      <span>App 用授权码换 token 时，在 HTTPS 请求体里带上原始的 X。这是加密信道，X 只在这里出现一次。</span>
+    </div>
+    <div class="step">
+      <b>Google 重算指纹并比对</b>
+      <span>Google 对收到的 X 现算一遍 <code>SHA256(X)</code>，和当初存的指纹比对。一致才发票，不一致直接拒绝。</span>
+    </div>
+  </div>
+
+  <figure>
+    <svg viewBox="0 0 680 300" role="img" xmlns="http://www.w3.org/2000/svg">
+      <title>PKCE 三步校验</title>
+      <defs>
+        <marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+      <rect x="30" y="34" width="380" height="56" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
+      <text x="50" y="56" dominant-baseline="central" font-size="14" font-weight="500" fill="#0C447C">① App 本地生成随机串 X</text>
+      <text x="50" y="74" dominant-baseline="central" font-size="12" fill="#185FA5">再用 SHA256 算出指纹 H(X)</text>
+
+      <path d="M220 90 L220 116" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#a2)"/>
+
+      <rect x="30" y="120" width="380" height="56" rx="8" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.5"/>
+      <text x="50" y="142" dominant-baseline="central" font-size="14" font-weight="500" fill="#2C2C2A">② 登录请求只带指纹 H(X)</text>
+      <text x="50" y="160" dominant-baseline="central" font-size="12" fill="#5F5E5A">Google 把指纹与本次授权绑定存档</text>
+
+      <path d="M220 176 L220 202" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#a2)"/>
+
+      <rect x="30" y="206" width="380" height="56" rx="8" fill="#EAF3DE" stroke="#3B6D11" stroke-width="0.5"/>
+      <text x="50" y="228" dominant-baseline="central" font-size="14" font-weight="500" fill="#27500A">③ 换 token 时把 X 发过去</text>
+      <text x="50" y="246" dominant-baseline="central" font-size="12" fill="#3B6D11">Google 重算 H(X)，一致才发票</text>
+
+      <rect x="440" y="34" width="200" height="56" rx="8" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.5"/>
+      <text x="540" y="54" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="500" fill="#2C2C2A">X 从不离开本机</text>
+      <text x="540" y="72" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#5F5E5A">只存在于 App 内存</text>
+
+      <rect x="440" y="206" width="200" height="56" rx="8" fill="#FCEBEB" stroke="#A32D2D" stroke-width="0.5"/>
+      <text x="540" y="226" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="500" fill="#791F1F">别人捡到授权码</text>
+      <text x="540" y="244" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#A32D2D">没 X，指纹对不上</text>
+    </svg>
+    <figcaption>指纹走公开信道，原始随机串只走加密信道</figcaption>
+  </figure>
+
+  <h4>存包柜的比喻</h4>
+  <p>你存包时自己设一个密码（X），柜子系统只记下密码的<strong>指纹</strong>，不记密码本身。取包时报出密码，柜子现算一遍指纹，对上就开门。哪怕柜子数据库被拖走，别人拿到的也只是指纹，反推不出密码。而<strong>柜子号码</strong>（授权码）是公开的，被人看到也没用——没有密码照样取不走包。</p>
+
+  <div class="callout ok">
+    <span class="tag">为什么安全</span>
+    <b>三个原因：</b>① 每次登录的 X 都是新生成的，提前反编译 App 也拿不到你这一次的 X；② X 只在加密信道里出现一次，不落日志、不进 URL；③ 哈希单向，服务端存档泄露也无法反推出 X。
+  </div>
+
+  <h3>3.3 还有其他几道锁</h3>
+  <p>PKCE 只是其中一道，实际校验还包括：</p>
+  <table>
+    <tr><th>机制</th><th>作用</th></tr>
+    <tr><td><strong>重定向 URI 精确匹配</strong><br><span class="en">redirect_uri</span></td><td>只允许回落到注册过的本机回环地址（如 <code>127.0.0.1:随机端口</code>），伪造的网站拿不到回调</td></tr>
+    <tr><td><strong>授权码一次性 + 短时效</strong></td><td>用过即废、很快过期，重放攻击没有窗口</td></tr>
+    <tr><td><strong>客户端标识</strong><br><span class="en">client_id</span></td><td>标明是哪个应用在申请授权</td></tr>
+    <tr><td><strong>权限范围</strong><br><span class="en">scope</span></td><td>只授"读邮件"就拿不到"删邮件"，最小权限</td></tr>
+    <tr><td><strong>代码签名 / bundle id</strong></td><td>macOS 等平台还会校验 App 的身份签名</td></tr>
+  </table>
+</section>
+
+<!-- ========== 4 ========== -->
+<section id="s4">
+  <h2>四、真实故障复盘</h2>
+
+  <p>上面这些知识对应到一次真实故障：Gemini Mac 客户端里浏览器登录成功了，App 却一直显示未登录。</p>
+
+  <p>从客户端诊断日志里读出来的时间线：</p>
+  <pre><code>10:38:42  attemptLogin → No users configured, starting new OAuth flow
+10:39:03  oauth_http_server: Accepted client-22 / Received 934 data bytes   ← 授权码收到
+10:39:03  oauth_credential: Exchanging authorization code                    ← 开始换票
+10:39:13  curl code 28 → 86 (超时)，Failed to exchange auth code
+10:39:13  DEADLINE_EXCEEDED → OAuth flow failed: code=4                      ← 10 秒后放弃</code></pre>
+
+  <p>对照前面的时序图：①②③ 全部成功，<strong>④ 失败了</strong>。换票的 HTTPS 请求 10 秒超时，⑤ 自然也没发生。App 的判定逻辑很直白：没有 token = 没有账号 = 显示未登录。</p>
+
+  <p>进一步验证网络链路：</p>
+  <ul>
+    <li>走系统代理 <code>127.0.0.1:7897</code> 访问令牌端点：1.6 秒返回，链路正常</li>
+    <li>绕过代理直连：12 秒超时，完全连不上</li>
+  </ul>
+
+  <div class="callout danger">
+    <span class="tag">根因</span>
+    <b>浏览器走了系统代理，App 自己的网络栈没走代理。</b>请求改走直连后被墙，卡在第 ④ 步。不是账号问题，不是密码问题，也不是逻辑 bug——是物理网络。PKCE 校验压根没开始，Google 那边连"你来了"都不知道。
+  </div>
+
+  <p>修复方向只有一个：让 App 的第 ④ 步也能走代理。可选做法包括开启代理客户端的 TUN / 增强模式（接管所有进程流量），或给 App 注入 <code>HTTPS_PROXY</code> 环境变量。</p>
+
+  <div class="callout">
+    <span class="tag">顺带澄清</span>
+    整个过程 <b>没有消耗一个模型 token</b>。换 access token 是认证动作，不产生任何用量。真正开始计费是在"发出第一条消息"之后——而这一步根本没走到。
+  </div>
+</section>
+
+<!-- ========== 5 ========== -->
+<section id="s5">
+  <h2>五、术语速查表</h2>
+
+  <table>
+    <tr><th>中文</th><th>英文</th><th>一句话解释</th></tr>
+    <tr><td>令牌</td><td class="en">token</td><td>泛指"代表某种权利的字符串"</td></tr>
+    <tr><td>授权码</td><td class="en">authorization code</td><td>一次性取票码，用来换 token</td></tr>
+    <tr><td>访问令牌</td><td class="en">access token</td><td>真正进门的凭证，约 1 小时有效</td></tr>
+    <tr><td>刷新令牌</td><td class="en">refresh token</td><td>长期凭证，用来静默换新的 access token</td></tr>
+    <tr><td>令牌端点</td><td class="en">token endpoint</td><td>换票的接口，如 <code>oauth2.googleapis.com/token</code></td></tr>
+    <tr><td>重定向 URI</td><td class="en">redirect URI</td><td>授权完成后跳回的地址</td></tr>
+    <tr><td>回环地址</td><td class="en">loopback address</td><td><code>127.0.0.1</code>，指向本机自身</td></tr>
+    <tr><td>公开客户端</td><td class="en">public client</td><td>装用户设备上的应用，守不住秘密</td></tr>
+    <tr><td>机密客户端</td><td class="en">confidential client</td><td>跑在服务器上的应用，能守住秘密</td></tr>
+    <tr><td>校验码机制</td><td class="en">PKCE</td><td>用随机串指纹证明"我是发起登录的那个程序"</td></tr>
+    <tr><td>随机串</td><td class="en">code_verifier</td><td>本地生成的秘密值，不外发（除换票时）</td></tr>
+    <tr><td>随机串指纹</td><td class="en">code_challenge</td><td><code>SHA256(code_verifier)</code> 的结果</td></tr>
+    <tr><td>权限范围</td><td class="en">scope</td><td>限定这个 token 能做什么</td></tr>
+    <tr><td>模型词元</td><td class="en">model token</td><td>文字切片，计费和上下文长度的单位</td></tr>
+  </table>
+</section>
+
+<!-- ========== 6 ========== -->
+<section id="s6">
+  <h2>六、自测三问</h2>
+
+  <dl class="qa">
+    <dt>1. 为什么授权码可以放在 URL 里，access token 不行？</dt>
+    <dd>授权码一次性、几分钟就作废，泄露了也来不及用；access token 能用一小时且能反复调用，放 URL 会被历史记录、扩展、代理日志留存。风险等级不同，信道要求就不同。</dd>
+
+    <dt>2. 如果攻击者同时拿到了授权码和指纹，能换到 token 吗？</dt>
+    <dd>不能。指纹是单向哈希，反推不出随机串 X；而 Google 比对时需要的是原始 X。这正是 PKCE 的设计前提。</dd>
+
+    <dt>3. 你这次客户端卡在哪一步？为什么"网页能打开"不代表"能用"？</dt>
+    <dd>卡在第 ④ 步换票。浏览器和 App 有各自独立的网络栈，浏览器走了系统代理，App 没走，于是直连被墙。判断一个"登录失败"时，先问：是认证逻辑问题，还是网络通路问题——这两者的排查方向完全不同。</dd>
+  </dl>
+</section>
+
+<footer>
+  笔记整理于 2026-12-08 · 案例来自 Gemini macOS 客户端（com.google.GeminiMacOS）登录故障的实际诊断日志
+</footer>
+
+</div>
+</body>
+</html>
